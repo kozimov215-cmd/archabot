@@ -1,1 +1,1 @@
-{"name":"archam-2027","version":"1.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node --env-file=.env server/index.mjs","test":"node --test tests/*.test.mjs"}}
+{"name":"archam-2027","version":"2.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node --env-file=.env server/index.mjs","test":"node --test tests/*.test.mjs"}}

@@ -38,3 +38,42 @@ Botga /start yuborganlarga yangi bezak xabari va ochilish eslatmasi yuboriladi. 
 Story rasmi PNG sifatida yuklanadi; Telegram storyga qo‘lda joylanadi. Ba’zi Telegram mobil WebViewlarida yuklash uchun tashqi brauzer kerak bo‘lishi mumkin. 200 bezak ustma-ust tushishi mumkin. Keng auditoriyaga chiqarishdan oldin haqiqiy Android/iOS Telegram bilan test qiling. Bazani muntazam zaxiralang; bitta server uchun mo‘ljallangan.
 
 Telegram hujjati: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
+
+# v2 — O‘yinlar va kengaytirilgan admin panel
+
+## Uchta o‘yin
+- **Sovg‘alarni tut:** 30 soniya, barmoq/sichqoncha yoki klaviaturaning chap-o‘ng tugmalari bilan. Sovg‘a +10, muz −15 ball.
+- **Juftini top:** 60 soniyada 12 kartadan 6 juft topish. Kamroq yurish va tezroq yakunlash ko‘proq ball beradi.
+- **Archani bezat:** 8 bezak ketma-ketligini 6 soniya kuzatib, yoddan qaytarish. To‘g‘ri bezak uchun 20 ball.
+
+Har 5 ballga 1 qor parchasi, bitta o‘yinda ko‘pi bilan 30. Standart kunlik limit 150, kun Toshkent vaqti bilan 00:00 da yangilanadi. Ball va mukofotlarni server hisoblaydi, bir sessiyaga ikki marta mukofot yozilmaydi. Aloqa uzilsa natijani qayta yuborish tugmasi bor. Bir foydalanuvchida bir vaqtda bitta faol o‘yin. O‘yindan chiqish yoki ilovani yopish raundni saqlamaydi.
+
+Do‘konda ⛄ (40), 🔮 (60), 🦌 (90) bezaklari bor. Olingan bezaklar tilak yozish formasida paydo bo‘ladi. Kunlik va barcha vaqt reytingida har o‘yin bo‘yicha eng yaxshi 30 natija ko‘rsatiladi. Telegram ismi reytingda ko‘rinadi. Mukofotlar virtual, pulga almashtirilmaydi.
+
+## Admin panelni ochish
+1. `.env` ichida `ADMIN_IDS=123456789` yozing (raqamli Telegram ID; bir nechta admin uchun vergul bilan).
+2. Serverni qayta ishga tushiring.
+3. Botga `/admin` yuboring va Mini App tugmasini bosing. Yoki Mini App pastidagi **Admin panel** tugmasini bosing.
+
+Admin huquqi URL yoki brauzer tugmasi orqali berilmaydi: server Telegram imzosini va ADMIN_IDSni tekshiradi. Sinov saytida **Admin panelni ko‘rish** faqat bo‘sh namoyish interfeysi.
+
+## Admin bo‘limlari
+- **Umumiy:** foydalanuvchilar, 24 soatda faollar, archalar, tilaklar, o‘yin natijalari, shikoyatlar, bloklanganlar va xabarlar navbati.
+- **Foydalanuvchilar:** ism/ID bilan qidirish, sahifalash, sabab bilan bloklash va blokdan chiqarish. Adminni bloklab bo‘lmaydi.
+- **Archalar:** ism/ID bilan qidirish, nomini tuzatish, yashirish va qayta ko‘rsatish. Yashirish ma’lumotlarni o‘chirmaydi.
+- **Shikoyatlar:** shikoyat matnini ko‘rish, shikoyatni yopish, tilakni o‘chirish yoki yuboruvchini bloklash. Boshqa yashirin tilaklar matni ochilmaydi.
+- **Natijalar:** o‘yin natijasi va mukofoti, shubhali natijani bekor qilish. Sarflangan mukofot bekor qilinsa balans manfiy bo‘lishi mumkin, keyingi o‘yinlar uni to‘ldiradi.
+- **Sozlamalar:** o‘yinlarni alohida yoqish/o‘chirish, mukofot va spam limitlari, tilak qabul qilishni to‘xtatish, Mini App uchun e’lon.
+- **Xabarlar:** navbatdagi xabar, urinishlar soni va qayta navbatga qo‘yish. Ommaviy xabar yuborish bu versiyaga kiritilmagan.
+- **Amallar tarixi:** admin, amal, obyekt, vaqt va tafsilot. Boshqaruv amallari tasdiqlanadi va jurnalga yoziladi.
+- Jadvalning joriy sahifasini CSVga yuklash mumkin.
+
+## Eski versiyani yangilash
+Botni to‘xtating. `data/` papkangizni va `.env` faylingizni saqlab qoling; yopilgan SQLite bazasining zaxira nusxasini oling. Yangi `server/`, `dist/`, `tests/`, `package.json`, README va Dockerfile bilan kodlarni almashtiring. `.env.example`ni eski `.env` ustiga ko‘chirmang. DATA_DIR o‘zgarmasin. `npm test`, keyin `npm start`.
+
+Yangi jadvallar va indekslar avtomatik yaratiladi, oldingi archalar va tilaklar o‘chirilmaydi. Oldingi foydalanuvchilar yangi panelda Mini Appga qayta kirganda paydo bo‘ladi; archalar bo‘limida eski archalar darhol mavjud. Node.js 24+ talab qilinadi, qo‘shimcha npm paketlari yo‘q.
+
+## Tekshiruv va amaliy chegaralar
+Testlar: kirish imzosi, ruxsatlar, yashirin tilaklar, o‘yin voqealarini tekshirish, mukofotni ikki marta yozmaslik, do‘kon, kunlik limit, admin amallari, eski ma’lumotlarni saqlash. Brauzerda uchala o‘yin va 390px mobil admin interfeysi tekshirildi. Haqiqiy Telegram Android/iOS va jonli bot xabarlari token bo‘lmagani uchun tekshirilmagan.
+
+Server o‘yin harakatlari va vaqtlarini tekshiradi, lekin brauzer o‘yinlari avtomatlashtirishdan to‘liq himoyalanmagan. Bu virtual bezaklar uchun ko‘ngilochar tizim; pul yoki qimmat sovrinlar berish uchun ishlatmang. Sahifa fon rejimida tursa animatsiya/to‘plangan ball kamayishi mumkin. Browser preview balansi faqat shu brauzerda saqlanadi va server balansiga ko‘chmaydi.

@@ -6,11 +6,12 @@ O‘zbekcha interfeys, 3 archa dizayni, 6 bezak, yashirin/anonim tilaklar, shaxs
 Private ko‘rish sayti frontendning brauzerda saqlanadigan sinov versiyasi. Haqiqiy Telegram foydalanuvchilari uchun quyidagi Node serverini HTTPS domenda ishga tushiring. Sinov ma’lumotlari haqiqiy bazaga ko‘chmaydi. Bot tokeni kiritilmagan va Telegram bilan jonli sinov hali o‘tkazilmagan.
 
 ## Ishga tushirish
-Node.js 24 yoki undan yangi versiya. Qo‘shimcha npm paketlari kerak emas.
+Node.js 24 yoki undan yangi versiya. PostgreSQL ulanishi uchun `pg` paketi ishlatiladi.
 
 ```sh
 cp .env.example .env
 # .env faylini o‘zingiz to‘ldiring
+npm install
 npm start
 ```
 
@@ -18,12 +19,14 @@ BOT_TOKEN: @BotFather bergan token (ommaga yubormang).
 BOT_USERNAME: @ belgisiz bot username.
 APP_URL: serverning HTTPS manzili, oxirida / bo‘lmasin.
 ADMIN_IDS: administratorlarning raqamli Telegram IDlari, vergul bilan ajratiladi.
-DATA_DIR: doimiy saqlanadigan papka. SQLite bazasi shu yerda.
+DATABASE_URL: Supabase loyihangizdagi PostgreSQL ulanish manzili. Server uchun Session pooler URI’dan foydalaning.
+DATABASE_SSL: TLS ulanishini yoqadi (odatda `true`).
+DB_POOL_SIZE: PostgreSQL ulanishlari soni (standart `3`).
 
 @BotFather → /mybots → bot → Bot Settings → Configure Mini App orqali Main Mini App URLni APP_URLga sozlang. Menyu tugmasini server ham sozlaydi. Botga /start yuboring. Main Mini App havolalari `https://t.me/BOT_USERNAME?startapp=TREE_ID` ko‘rinishida.
 
 ## Hosting
-Bitta Node 24 server yoki Docker konteyner yetarli. PORTni hosting belgilashi mumkin. Docker env qiymatlarini hosting panelida kiriting. `/data`ga doimiy disk ulang. HTTPSni hosting yoki reverse proxy ta’minlasin. Node server frontend va API uchun bir xil originni ishlatadi. Bot polling bilan ishlaydi: bir token bilan faqat bitta nusxa! Oldingi webhook mavjud bo‘lsa Telegram Bot API deleteWebhook bilan olib tashlang. Sitesdagi private sinov URLni Telegram ishlab chiqarish URLi sifatida ishlatmang.
+Node 24 server yoki Docker konteyner va Supabase loyihasi kerak. Supabase Connect bo‘limidan PostgreSQL Session pooler manzilini oling; parolni `.env`dagi `DATABASE_URL`ga kiriting (parolda maxsus belgilar bo‘lsa, URL formatida kodlang). Render kabi hostingda bu qiymatni Environment Variables/Secrets bo‘limida saqlang. Publishable/anon kalit PostgreSQL parolining o‘rnini bosmaydi; `DATABASE_URL`ni hech kimga yubormang. Jadvallar va indekslar server birinchi ishga tushganda avtomatik yaratiladi. HTTPSni hosting yoki reverse proxy ta’minlasin. Node server frontend va API uchun bir xil originni ishlatadi. Bot polling bilan ishlaydi: bir token bilan faqat bitta nusxa! Oldingi webhook mavjud bo‘lsa Telegram Bot API deleteWebhook bilan olib tashlang. Sitesdagi private sinov URLni Telegram ishlab chiqarish URLi sifatida ishlatmang.
 
 ## Tilaklar va xavfsizlik
 Ochilish vaqti qat’iy: 2027-01-01 00:00 Asia/Tashkent (2026-12-31 19:00 UTC). Server vaqti ishlatiladi, tilak matni muddatidan oldin APIga chiqarilmaydi. Telegram initData HMAC imzosi va 24 soatlik muddati tekshiriladi. Adminlik faqat serverdagi ADMIN_IDS orqali. Anonimlik archa egasiga nisbatan; tizim spam va bloklash uchun jo‘natuvchi IDni saqlaydi. Shikoyat yuborilgan matnni admin ko‘radi. Bazada tilaklar oddiy matn shaklida: bu end-to-end shifrlash emas.
@@ -31,7 +34,7 @@ Ochilish vaqti qat’iy: 2027-01-01 00:00 Asia/Tashkent (2026-12-31 19:00 UTC). 
 Bir foydalanuvchidan daqiqasiga 3 tilak, bir archaga 3 tilak, archada jami 200 tilak. Tilak ochilgach egasi uni o‘chirishi, jo‘natuvchini bloklashi yoki shikoyat qilishi mumkin. Admin statistikani va shikoyatlarni ko‘radi, tilak qabul qilishni to‘xtata oladi.
 
 ## Xabarlar
-Botga /start yuborganlarga yangi bezak xabari va ochilish eslatmasi yuboriladi. Faqat Mini Appni ochish botga yozish ruxsatini bermaydi. Navbat SQLitega yoziladi; vaqtinchalik xatolar 8 martagacha qayta uriniladi. Server qayta ishga tushsa navbat saqlanadi. Telegram cheklovlari sabab xabar aynan 00:00 da yetib kelishi kafolatlanmaydi; tilaklarning ochilishi esa server vaqti bilan ishlaydi.
+Botga /start yuborganlarga yangi bezak xabari va ochilish eslatmasi yuboriladi. Faqat Mini Appni ochish botga yozish ruxsatini bermaydi. Navbat Supabase PostgreSQL bazasiga yoziladi; vaqtinchalik xatolar 8 martagacha qayta uriniladi. Server qayta ishga tushsa navbat saqlanadi. Telegram cheklovlari sabab xabar aynan 00:00 da yetib kelishi kafolatlanmaydi; tilaklarning ochilishi esa server vaqti bilan ishlaydi.
 
 ## Test va foydalanish chegarasi
 `npm test` — imzo, eskirgan sessiya, egasi/begona ruxsati, yashirin matn, admin va spam cheklovlari.
@@ -69,9 +72,7 @@ Admin huquqi URL yoki brauzer tugmasi orqali berilmaydi: server Telegram imzosin
 - Jadvalning joriy sahifasini CSVga yuklash mumkin.
 
 ## Eski versiyani yangilash
-Botni to‘xtating. `data/` papkangizni va `.env` faylingizni saqlab qoling; yopilgan SQLite bazasining zaxira nusxasini oling. Yangi `server/`, `dist/`, `tests/`, `package.json`, README va Dockerfile bilan kodlarni almashtiring. `.env.example`ni eski `.env` ustiga ko‘chirmang. DATA_DIR o‘zgarmasin. `npm test`, keyin `npm start`.
-
-Yangi jadvallar va indekslar avtomatik yaratiladi, oldingi archalar va tilaklar o‘chirilmaydi. Oldingi foydalanuvchilar yangi panelda Mini Appga qayta kirganda paydo bo‘ladi; archalar bo‘limida eski archalar darhol mavjud. Node.js 24+ talab qilinadi, qo‘shimcha npm paketlari yo‘q.
+SQLite ishlatgan oldingi serverdan ko‘chayotgan bo‘lsangiz, eski `.env` va `data/archam.sqlite` zaxira nusxasini saqlang. SQLite ichidagi ma’lumotlar Supabase’ga avtomatik ko‘chmaydi; yangi jadvallar bo‘sh yaratiladi. Serverni yangilagandan so‘ng `npm install`, `.env`da `DATABASE_URL`ni to‘ldirib, `npm start` qiling.
 
 ## Tekshiruv va amaliy chegaralar
 Testlar: kirish imzosi, ruxsatlar, yashirin tilaklar, o‘yin voqealarini tekshirish, mukofotni ikki marta yozmaslik, do‘kon, kunlik limit, admin amallari, eski ma’lumotlarni saqlash. Brauzerda uchala o‘yin va 390px mobil admin interfeysi tekshirildi. Haqiqiy Telegram Android/iOS va jonli bot xabarlari token bo‘lmagani uchun tekshirilmagan.
